@@ -1,0 +1,7 @@
+Stata files to be run in numerical order:
+
+1-em-strat-2021.do
+2-em-strat-2022.do
+3-em-intx-calc-2021.do
+4-em-intx-calc-2022.do
+5-trial-sensitivity.do

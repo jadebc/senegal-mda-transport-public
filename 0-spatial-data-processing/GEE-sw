@@ -1,0 +1,21 @@
+var region = ee.Geometry.Rectangle([-17.5, 12.5, -11.5, 16.5]); // Define the region of interest (Senegal)
+
+var collection = ee.ImageCollection('JRC/GSW1_4/MonthlyHistory') // Use ImageCollection to get a collection
+  .filterDate('2022-01-01') // Filter by the specific date
+  .filterBounds(region); // Filter for the region of Senegal
+
+var image = collection
+  .first() // Get the first image that meets the criteria
+  .select(['water']) // Select only the specified bands
+  .clip(region) // Clip the image to the region
+  .toFloat(); // Convert the image to float
+
+// Export the image to Google Drive.
+Export.image.toDrive({
+    image: image, // Clip the image to the region
+    folder: 'Senegal MDA SW',
+    description: 'senegal_sw_2022_01', // Description for the exported file
+    scale: 500, // Scale in meters
+    region: region, // Define the region for export
+    fileFormat: 'GeoTIFF'
+    })// Export format

@@ -1,0 +1,38 @@
+// manually changed the date for each month
+// saves in google drive, then manually moved to Box
+
+var senegal = ee.FeatureCollection('FAO/GAUL/2015/level0')
+               .filter(ee.Filter.eq('ADM0_NAME', 'Senegal'));
+
+var dataset = ee.ImageCollection('MODIS/061/MOD21C3')
+                  .filter(ee.Filter.date('2021-02-01', '2021-03-01'))
+                  .filterBounds(senegal);
+                  
+var landSurfaceTemperature = dataset.select('LST_Day');
+var landSurfaceTemperatureVis = {
+  min: 216.0,
+  max: 348.0,
+  palette: [
+    '040274', '040281', '0502a3', '0502b8', '0502ce', '0502e6',
+    '0602ff', '235cb1', '307ef3', '269db1', '30c8e2', '32d3ef',
+    '3be285', '3ff38f', '86e26f', '3ae237', 'b5e22e', 'd6e21f',
+    'fff705', 'ffd611', 'ffb613', 'ff8b13', 'ff6e08', 'ff500d',
+    'ff0000', 'de0101', 'c21301', 'a71001', '911003'
+  ],
+};
+
+// Download the image to Google Drive
+Export.image.toDrive({
+  image: landSurfaceTemperature.mean(), // You can choose the mean, median, or any other reduction method
+  description: 'senegal_LST_day_2021_02', // Name of the file to be saved in Google Drive
+  folder: 'Senegal MDA', // Name of the folder in Google Drive
+  scale: 1000, // Resolution in meters
+  region: senegal.geometry().bounds(), // Region to export
+  crs: 'EPSG:4326', // Coordinate reference system
+  maxPixels: 1e9 // Maximum number of pixels to export
+});
+
+Map.setCenter(-14.452, 14.427, 7);
+Map.addLayer(
+    landSurfaceTemperature, landSurfaceTemperatureVis,
+    'Average Daytime Land Surface Temperature');
