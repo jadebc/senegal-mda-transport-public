@@ -1,6 +1,8 @@
 ###################################################
 # Senegal MDA transportability analysis
 # Figure showing maps of effect measure modifiers
+
+# Figure 3
 ###################################################
 
 rm(list=ls())
@@ -42,7 +44,7 @@ modifiers_sf <- st_as_sf(modifiers_shp)
 
 # Make study plot --------------------------------------------------------------
 ## SMC areas
-SMC_shape <- sf::st_read(paste0(shapefile_path, "SEN_SMC_regions.shp"))
+SMC_shape <- sf::st_read(paste0(data_path, "Shape file/SEN_SMC_regions.shp"))
 SMC_GID2 <- unique(SMC_shape$ADM2_FR)
 SMC_GID2[SMC_GID2 == "Médina-Yorofoula"] = "Médina Yoro Foula"
 SMC_GID2[SMC_GID2 == "Koumpentoum"] = "Koupentoum"
@@ -99,7 +101,7 @@ plot_study <- ggplot() +
 
 ## create trial site polygon -----------------------------------
 # read in trial data
-trial_data_raw <- read_excel(trial_data_path) %>%
+trial_data_raw <- read_excel(trial_data1_path) %>%
   dplyr::select(Village, village.lat, village.long) %>%
   distinct()
 
@@ -121,8 +123,8 @@ trial_data_hull <- trial_data_points %>%
   st_convex_hull()
 
 ## create map -------------------------------------------------------------
-SMC_shape <- sf::st_read(paste0(shapefile_path, "SEN_SMC_regions.shp"))
-SEN_Adm_4 <- readRDS(paste0(shapefile_path,"SEN_Adm_4.RDS"))
+SMC_shape <- sf::st_read(paste0(data_path, "Shape file/SEN_SMC_regions.shp"))
+SEN_Adm_4 <- readRDS(paste0(data_path,"SEN_Adm_4.RDS"))
 SEN_Adm_4_sf = st_as_sf(SEN_Adm_4)
 
 # Create a data frame for the labels

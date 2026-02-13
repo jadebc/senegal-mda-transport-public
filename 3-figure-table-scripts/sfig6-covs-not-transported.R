@@ -3,6 +3,8 @@
 
 # Figure/table of covariates for areas that
 # weren't included in transportability analysis
+
+# Appendix 6
 ############################################################
 
 rm(list=ls())
@@ -13,6 +15,18 @@ library(forcats)
 
 # load trial data ----------------------------------------------------------
 d <- readRDS(paste0(data_path, "analysis-data-all-monthly.RDS")) %>%
+    # # address duplicate names by appending NAME_3 to NAME_4
+    # mutate(NAME_4 = ifelse(NAME_4=="Dinguiraye" & NAME_3=="Baba Garage", "Dinguiraye (Baba Garage)", NAME_4)) %>%
+    # mutate(NAME_4 = ifelse(NAME_4=="Dinguiraye" & NAME_3=="Niaming", "Dinguiraye (Niaming)", NAME_4)) %>%
+    # mutate(NAME_4 = ifelse(NAME_4=="Medina Gounass" & NAME_3=="Bonconto", "Medina Gounass (Bonconto)", NAME_4)) %>%
+    # mutate(NAME_4 = ifelse(NAME_4=="Medina Gounass" & NAME_3=="Guediawaye", "Medina Gounass (Guediawaye)", NAME_4)) %>%
+    # mutate(NAME_4 = ifelse(NAME_4=="Missirah" & NAME_3=="Missirah", "Missirah", NAME_4)) %>%
+    # mutate(NAME_4 = ifelse(NAME_4=="Missirah" & NAME_3=="Ndame", "Missirah (Ndame)", NAME_4)) %>%
+    # mutate(NAME_4 = ifelse(NAME_4=="Mlomp" & NAME_3=="Loudia Ouolof", "Mlomp (Loudia Ouolof)", NAME_4)) %>%
+    # mutate(NAME_4 = ifelse(NAME_4=="Mlomp" & NAME_3=="Tendouck", "Mlomp (Tendouck)", NAME_4)) %>%
+    # mutate(NAME_4 = ifelse(NAME_4=="Patar" & NAME_2=="Diourbel", "Patar (Diourbel)", NAME_4)) %>%
+    # mutate(NAME_4 = ifelse(NAME_4=="Patar" & NAME_2=="Fatick", "Patar (Fatick)", NAME_4)) %>%
+
   filter(year==2021 & month>=7) %>%
   mutate(log_pop_density = log(pop_density),
          log_sw_t0 = log(sw_t0+0.01),
@@ -191,7 +205,8 @@ SEN_Adm_4_sf = st_as_sf(SEN_Adm_4)
 shapefile_with_mean_lat <- SEN_Adm_4_sf %>%
   mutate(mean_latitude = map_dbl(geometry, ~mean(st_coordinates(.x)[,2]))) %>%
   arrange(mean_latitude) %>%
-  mutate(latitude_order = seq(1, nrow(.)))
+  mutate(latitude_order = seq(1, nrow(.))) %>%
+  mutate(NAME_4 = ifelse(NAME_4=="Missirah", "Missirah (Diourbel)", NAME_4))
 
 plot_df <- left_join(s0_data_long, shapefile_with_mean_lat, by = c("GID_4","NAME_4")) %>%
   mutate(NAME_4 = fct_reorder(NAME_4, latitude_order)) %>%
@@ -240,7 +255,7 @@ covariate_plot <- ggplot(plot_df, aes(y = NAME_4, x = var_label)) +
   ) +
   xlab("")+
   scale_x_discrete(position = "top")
-covariate_plot
+
 
 ggsave(covariate_plot, filename = paste0(figure_path, "plot-nontransport-covariate.pdf"),
        width = 8, height = 12, units = "in")

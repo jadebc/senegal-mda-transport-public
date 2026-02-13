@@ -3,6 +3,8 @@
 
 # Plot the probability of trial participation for each area
 # stratifying by observed participation
+
+# Appendix 8
 ############################################################
 
 rm(list=ls())

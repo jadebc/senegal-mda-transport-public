@@ -3,6 +3,8 @@
 
 # Compare malaria prevalence measured at baseline in the
 # study to MAP estimated prevalence
+
+# Appendix 16
 ############################################################
 
 rm(list=ls())

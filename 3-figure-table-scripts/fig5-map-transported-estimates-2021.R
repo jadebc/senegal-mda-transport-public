@@ -2,6 +2,7 @@
 # Senegal MDA transportability
 
 # Map transported estimates, 2021
+# Figure 5
 ############################################################
 
 library(ggplot2)
@@ -13,7 +14,7 @@ rm(list=ls())
 source(paste0(here::here(), "/0-config.R"))
 
 # load transportability results
-transported_DR2_estimate_GID4 <- readRDS(paste0(results_path,"DR2_estimate_GID4.RDS"))
+transported_DR2_estimate_GID4 <- readRDS(paste0(results_path,"DR2_estimate_GID4_final.RDS"))
 
 # load bootstrap results
 bs = readRDS(paste0(data_path, "/Bootstrap/2021_combined.RDS")) %>%
@@ -41,7 +42,7 @@ low_pS <- filter(pS_df, pS < 0.75) %>%
 d <- readRDS(paste0(data_path, "analysis-data-all-monthly.RDS"))
 
 # read in SMC shape file ---------------------------------------------------
-SMC_shape <- sf::st_read(paste0(shapefile_path, "SEN_SMC_regions.shp"))
+SMC_shape <- sf::st_read(paste0(data_path, "Shape file/SEN_SMC_regions.shp"))
 
 # Visualize GID2 results on map, DR2 --------------------------------
 Senegal_lng = -13.82353
@@ -64,7 +65,7 @@ SEN_Adm_4_sf = st_as_sf(SEN_Adm_4)
 
 # national park shape file
 # source: https://www.protectedplanet.net/2580
-park <- sf::st_read(paste0(shapefile_path, "National park/WDPA_WDOECM_Aug2025_Public_2580_shp-polygons.shp"))
+park <- sf::st_read(paste0(data_path, "Shape file/National park/WDPA_WDOECM_Aug2025_Public_2580_shp-polygons.shp"))
 
 # merge results with shape file
 plot_df = left_join(transported_DR2_estimate_GID4,
@@ -98,7 +99,7 @@ dropped_gid = dgid4$GID_4[dgid4$drop==1]
 results_shapefile = results_shapefile[!results_shapefile$GID_4 %in% dropped_gid,]
 
 # read in trial village locations
-trial_data_raw <- read_excel(trial_data_path) %>%
+trial_data_raw <- read_excel(trial_data1_path) %>%
   dplyr::select(Village, village.lat, village.long) %>%
   distinct()
 

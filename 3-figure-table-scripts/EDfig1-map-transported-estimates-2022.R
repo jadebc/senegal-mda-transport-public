@@ -2,6 +2,7 @@
 # Namibia focal intervention trial transportability
 
 # Map transported estimates, 2022
+# Extended Data Figure 1
 ############################################################
 
 library(ggplot2)
@@ -53,7 +54,7 @@ low_pS <- filter(pS_df, pS < 0.75) %>%
 d <- readRDS(paste0(data_path, "analysis-data-all-monthly.RDS"))
 
 # read in SMC shape file ---------------------------------------------------
-SMC_shape <- sf::st_read(paste0(shapefile_path, "SEN_SMC_regions.shp"))
+SMC_shape <- sf::st_read(paste0(data_path, "Shape file/SEN_SMC_regions.shp"))
 
 # Visualize GID2 results on map, DR2 --------------------------------
 Senegal_lng = -13.82353
@@ -70,12 +71,12 @@ dmerge2 <- d %>% full_join(transported_DR2_estimate_GID4, by = c("GID_4" = "labe
 hist(dmerge2$DR2_reduction)
 
 # read in Senegal shape file ---------------------------------------------------
-SEN_Adm_4 <- readRDS(paste0(shapefile_path,"SEN_Adm_4.RDS"))
+SEN_Adm_4 <- readRDS(paste0(data_path,"SEN_Adm_4.RDS"))
 SEN_Adm_4_sf = st_as_sf(SEN_Adm_4)
 
 # national park shape file
 # source: https://www.protectedplanet.net/2580
-park <- sf::st_read(paste0(shapefile_path, "National park/WDPA_WDOECM_Aug2025_Public_2580_shp-polygons.shp"))
+park <- sf::st_read(paste0(data_path, "Shape file/National park/WDPA_WDOECM_Aug2025_Public_2580_shp-polygons.shp"))
 
 # merge results with shape file
 transported_DR2_estimate_GID4 = transported_DR2_estimate_GID4 %>%
@@ -123,7 +124,7 @@ results_shapefile = results_shapefile[!results_shapefile$GID_4 %in% dropped_gid,
 
 
 # read in trial village locations
-trial_data_raw <- read_excel(trial_data_path) %>%
+trial_data_raw <- read_excel(trial_data1_path) %>%
   dplyr::select(Village, village.lat, village.long) %>%
   distinct()
 

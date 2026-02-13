@@ -1,4 +1,12 @@
-#######
+###################################################
+# Senegal MDA transportability analysis
+# Table of effect modification results
+# tests on ratio and additive scales
+
+# Appendix 2. Percent reduction in malaria incidence for MDA vs.
+# control stratified by potential effect modifiers
+###################################################
+
 rm(list=ls())
 source(paste0(here::here(), "/0-config.R"))
 library(stringr)
