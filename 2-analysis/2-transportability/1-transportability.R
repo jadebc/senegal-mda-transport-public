@@ -141,6 +141,7 @@ transported_pS_list_GID4_2022 <- list()
 
 ## 2022 ------------------------------------------------
 for(i in 1:length(non_study_subregion_IDs_GID4)){
+  print(i)
 
   DR2_estimate_2022 <- transport_DR(
     s1_data_A1 = d %>% filter(S==1 & arm=="MDA" & year==2022),
@@ -203,7 +204,7 @@ colnames(res_combined_2022) = colnames(transported_DR2_estimate_list_GID4_2022[[
 names(transported_pS_list_GID4_2022) = unlist(non_study_subregion_IDs_GID4)
 
 saveRDS(res_combined_2022, paste0(results_path,"DR2_estimate_GID4_2022.RDS"))
-saveRDS(transported_pS_list_GID4_2022, paste0(results_path,"DR2_pS_2022_GID4.RDS"))
+saveRDS(transported_pS_list_GID4_2022, paste0(results_path,"DR2_pS_GID4_2022.RDS"))
 
 
 

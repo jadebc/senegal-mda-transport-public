@@ -3,6 +3,8 @@
 
 # Histograms of characteristics in and out of trial areas
 # Includes variables not in transportability analysis
+
+# Appendix 7
 ############################################################
 
 rm(list=ls())

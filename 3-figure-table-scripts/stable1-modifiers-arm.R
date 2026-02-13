@@ -1,6 +1,8 @@
 ###################################################
 # Senegal MDA transportability analysis
 # Table of environmental variables by arm
+
+# Appendix 1. Potential effect modifier values by study arm in July-December 2021
 ###################################################
 
 rm(list=ls())
@@ -11,7 +13,6 @@ merged_data <- readRDS(paste0(data_path, "analysis-data-all-monthly.RDS")) %>%
   filter(year %in% c(2021, 2022) & month %in% c(7:12))
 
 trial <- merged_data %>% filter(S==1)
-# nontrial <- merged_data %>% filter(S==0)
 
 trial_baseline <- trial %>% filter(year==2021) %>%
   mutate(age_u10 = case_when(

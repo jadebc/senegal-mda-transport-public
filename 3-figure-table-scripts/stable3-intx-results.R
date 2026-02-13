@@ -2,6 +2,9 @@
 # Senegal MDA transportability analysis
 # Table of effect modification results
 # tests on ratio and additive scales
+
+# Appendix 3. Heterogeneity of the effect of MDA vs. control in the intervention year (2021)
+# Appendix 4. Heterogeneity of the effect of MDA vs. control in the post-intervention year (2022)
 ###################################################
 
 rm(list=ls())

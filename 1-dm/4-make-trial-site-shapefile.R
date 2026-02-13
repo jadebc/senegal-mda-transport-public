@@ -11,7 +11,7 @@ source(paste0(here::here(), "/0-config.R"))
 
 # create trial site polygon -----------------------------------
 # read in trial data
-trial_data_raw <- read_excel(trial_data1_path) %>%
+trial_data_raw <- read_excel(trial_data_path) %>%
   dplyr::select(Village, village.lat, village.long) %>%
   distinct()
 

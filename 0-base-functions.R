@@ -323,6 +323,9 @@ generate_weights<- function(s1_data_A1, s1_data_A0, s0_data, Xs, Y){
     coef_Smod = get_non_zero_coefs(coef(w_reg_S, s = "lambda.min"))
     coef_Amod = get_non_zero_coefs(coef(w_reg_A, s = "lambda.min"))
 
+    Smod_metrics = extract_binomial_metrics(w_reg_S, "Smod", S_X_input, combined_data$S)
+
+
   }else{
     # if only one covariate was selected, fit gam model
     S_formula <- as.formula(paste0("S ~ ", paste0(final_covs, collapse = "+")))
@@ -364,7 +367,9 @@ generate_weights<- function(s1_data_A1, s1_data_A0, s0_data, Xs, Y){
                cov_Smod = cov_Smod,
                cov_Amod = cov_Amod,
                coef_Smod = coef_Smod,
-               coef_Amod = coef_Amod)
+               coef_Amod = coef_Amod,
+               AUC_Smod = Smod_metrics$AUC,
+               Brier_Smod = Smod_metrics$Brier_Score)
 
   return(list)
 
@@ -476,6 +481,11 @@ transport_OM <- function(s1_data_A1, s1_data_A0, s0_data, Y, Xs){
     # obtain number of coefficients retained by elastic net regression
     ncov_OM1 <- length(coef_OM1)
     ncov_OM0 <- length(coef_OM0)
+
+    metrics_OM1 <- extract_quasipoisson_metrics(OM1_mod, "Treatment", A1_X_input, s1_data_A1$numcases)
+    metrics_OM0 <- extract_quasipoisson_metrics(OM0_mod, "Control", A0_X_input, s1_data_A0$numcases)
+
+
   }else{
     # if there is one covariate, fit generalized log-linear model ---------
 
@@ -520,7 +530,13 @@ transport_OM <- function(s1_data_A1, s1_data_A0, s0_data, Y, Xs){
     ncov_OM1 = ncov_OM1,
     ncov_OM0 = ncov_OM0,
     coef_OM1 = coef_OM1,
-    coef_OM0 = coef_OM0
+    coef_OM0 = coef_OM0,
+    OM1_MAE = metrics_OM1$MAE,
+    OM0_MAE = metrics_OM0$MAE,
+    OM1_R2 = metrics_OM1$Pseudo_R2,
+    OM0_R2 = metrics_OM0$Pseudo_R2,
+    OM1_Dispersion = metrics_OM1$Dispersion,
+    OM0_Dispersion = metrics_OM0$Dispersion
   )
 
   rownames(out) = NULL
@@ -905,6 +921,8 @@ transport_DR <- function(s1_data_A1, s1_data_A0, s0_data, Xs, Y, label){
           cov_Smod = paste0(weights$cov_Smod, collapse = ", "),
           coef_Amod = paste0(weights$coef_Amod, collapse = ", "),
           coef_Smod = paste0(weights$coef_Smod, collapse = ", "),
+          AUC_Smod = weights$AUC_Smod,
+          Brier_Smod = weights$Brier_Smod,
           ncov_overlapping = length(overlapping_covariates),
           non_overlapping_covs = non_overlapping_covariates,
           ncov_screened = length(screened_covariates),
@@ -914,6 +932,12 @@ transport_DR <- function(s1_data_A1, s1_data_A0, s0_data, Xs, Y, label){
           cov_screened = paste0(screened_covariates, collapse = ", "),
           OM1_covs = paste0(OM$coef_OM1, collapse=", "),
           OM0_covs = paste0(OM$coef_OM0, collapse=", "),
+          OM1_MAE = OM$OM1_MAE,
+          OM0_MAE = OM$OM0_MAE,
+          OM1_R2 = OM$OM1_R2,
+          OM0_R2 = OM$OM0_R2,
+          OM1_Dispersion = OM$OM1_Dispersion,
+          OM0_Dispersion = OM$OM0_Dispersion,
           remark = "None"
         )
 
@@ -936,6 +960,8 @@ transport_DR <- function(s1_data_A1, s1_data_A0, s0_data, Xs, Y, label){
           cov_Smod = NA,
           coef_Amod = NA,
           coef_Smod = NA,
+          AUC_Smod = NA,
+          Brier_Smod = NA,
           ncov_overlapping = NA,
           non_overlapping_covs = non_overlapping_covariates,
           ncov_screened = NA,
@@ -945,6 +971,12 @@ transport_DR <- function(s1_data_A1, s1_data_A0, s0_data, Xs, Y, label){
           cov_screened = NA,
           OM1_covs = NA,
           OM0_covs = NA,
+          OM1_MAE = NA,
+          OM0_MAE = NA,
+          OM1_R2 = NA,
+          OM0_R2 = NA,
+          OM1_Dispersion = NA,
+          OM0_Dispersion = NA,
           remark = "Only one covariate picked for weights; no IOW or DR estimate"
         )
 
@@ -966,6 +998,8 @@ transport_DR <- function(s1_data_A1, s1_data_A0, s0_data, Xs, Y, label){
         cov_Smod = NA,
         coef_Amod = NA,
         coef_Smod = NA,
+        AUC_Smod = NA,
+        Brier_Smod = NA,
         ncov_overlapping = NA,
         non_overlapping_covs = non_overlapping_covariates,
         ncov_screened = NA,
@@ -975,6 +1009,12 @@ transport_DR <- function(s1_data_A1, s1_data_A0, s0_data, Xs, Y, label){
         cov_screened = NA,
         OM1_covs = NA,
         OM0_covs = NA,
+        OM1_MAE = NA,
+        OM0_MAE = NA,
+        OM1_R2 = NA,
+        OM0_R2 = NA,
+        OM1_Dispersion = NA,
+        OM0_Dispersion = NA,
         remark = "pS < 0.75"
       )
 
@@ -996,6 +1036,8 @@ transport_DR <- function(s1_data_A1, s1_data_A0, s0_data, Xs, Y, label){
       cov_Smod = NA,
       coef_Amod = NA,
       coef_Smod = NA,
+      AUC_Smod = NA,
+      Brier_Smod = NA,
       ncov_overlapping = NA,
       non_overlapping_covs = non_overlapping_covariates,
       ncov_screened = NA,
@@ -1005,6 +1047,12 @@ transport_DR <- function(s1_data_A1, s1_data_A0, s0_data, Xs, Y, label){
       cov_screened = NA,
       OM1_covs = NA,
       OM0_covs = NA,
+      OM1_MAE = NA,
+      OM0_MAE = NA,
+      OM1_R2 = NA,
+      OM0_R2 = NA,
+      OM1_Dispersion = NA,
+      OM0_Dispersion = NA,
       remark = "No overlapping covariates"
     )
     pS=data.frame(S = NA, pS = NA)
@@ -1192,5 +1240,144 @@ transport_DR_BS <- function(s1_data_A1, s1_data_A0, s0_data, Xs, Y, label){
 }
 
 
+
+
+##############################################
+##############################################
+# Documentation: extract_quasipoisson_metrics
+# Usage: extract_quasipoisson_metrics(cv_model, model_name, X_data, y_data)
+# Description: Extracts key performance metrics for quasi-Poisson elastic net models.
+#              Focuses on MAE, Pseudo R-squared, and variable selection metrics.
+
+# Args/Options:
+# cv_model: A cv.glmnet object from a quasi-Poisson elastic net model
+# model_name: A character string identifying the model (e.g., "Model A")
+# X_data: Matrix or data frame of predictor variables used in the model
+# y_data: Vector of count outcomes used in the model
+
+# Returns: A data frame with the following columns:
+#   Model: The provided model name
+#   Status: "Success" if the model ran successfully, "Failed" otherwise
+#   MAE: Mean Absolute Error
+#   Pseudo_R2: McFadden's Pseudo R-squared
+#   N_Vars_Min: Number of non-zero coefficients at lambda.min
+#   N_Vars_1SE: Number of non-zero coefficients at lambda.1se
+#   Lambda_Min: The value of lambda that gives minimum mean cross-validated error
+#   Lambda_1SE: Largest value of lambda such that error is within 1 SE of the minimum
+#   Dispersion: Estimated dispersion parameter
+
+extract_quasipoisson_metrics <- function(cv_model, model_name, X_data, y_data) {
+  if(inherits(cv_model, "try-error")) {
+    return(data.frame(
+      Model = model_name,
+      Status = "Failed",
+      MAE = NA,
+      Pseudo_R2 = NA,
+      N_Vars_Min = NA,
+      N_Vars_1SE = NA,
+      Lambda_Min = NA,
+      Lambda_1SE = NA,
+      Dispersion = NA
+    ))
+  }
+
+  coef_min <- coef(cv_model, s = "lambda.min")
+  coef_1se <- coef(cv_model, s = "lambda.1se")
+
+  n_vars_min <- sum(coef_min[-1,1] != 0)
+  n_vars_1se <- sum(coef_1se[-1,1] != 0)
+
+  pred_min <- predict(cv_model, newx = X_data, s = "lambda.min", type = "response")
+
+  # Calculate MAE
+  mae <- mean(abs(y_data - pred_min[,1]), na.rm = TRUE)
+
+  # Calculate deviances
+  null_dev <- sum(2 * (y_data * log(pmax(y_data/mean(y_data), 1e-10)) -
+                         (y_data - mean(y_data))), na.rm = TRUE)
+  model_dev <- sum(2 * (y_data * log(pmax(y_data/pred_min[,1], 1e-10)) -
+                          (y_data - pred_min[,1])), na.rm = TRUE)
+
+  # Calculate Pseudo R-squared
+  pseudo_r2 <- 1 - (model_dev / null_dev)
+
+  # Estimate dispersion parameter
+  pearson_resid <- (y_data - pred_min[,1]) / sqrt(pred_min[,1])
+  dispersion <- sum(pearson_resid^2, na.rm = TRUE) / (length(y_data) - n_vars_min)
+
+  return(data.frame(
+    Model = model_name,
+    Status = "Success",
+    MAE = mae,
+    Pseudo_R2 = pseudo_r2,
+    N_Vars_Min = n_vars_min,
+    N_Vars_1SE = n_vars_1se,
+    Lambda_Min = cv_model$lambda.min,
+    Lambda_1SE = cv_model$lambda.1se,
+    Dispersion = dispersion
+  ))
+}
+
+
+##############################################
+##############################################
+# Documentation: extract_binomial_metrics
+# Usage: extract_binomial_metrics(cv_model, model_name, X_data, y_data)
+# Description: Extracts key performance metrics for binomial elastic net models.
+#              Focuses on AUC, Pseudo R-squared, and variable selection metrics.
+
+# Args/Options:
+# cv_model: A cv.glmnet object from a binomial elastic net model
+# model_name: A character string identifying the model (e.g., "Model A")
+# X_data: Matrix or data frame of predictor variables used in the model
+# y_data: Vector of binary outcomes used in the model
+
+# Returns: A data frame with the following columns:
+#   Model: The provided model name
+#   Status: "Success" if the model ran successfully, "Failed" otherwise
+#   AUC: Area Under the ROC Curve (if pROC package is available)
+#   Pseudo_R2: McFadden's Pseudo R-squared
+#   N_Vars_Min: Number of non-zero coefficients at lambda.min
+#   N_Vars_1SE: Number of non-zero coefficients at lambda.1se
+#   Lambda_Min: The value of lambda that gives minimum mean cross-validated error
+#   Lambda_1SE: Largest value of lambda such that error is within 1 SE of the minimum
+extract_binomial_metrics <- function(cv_model, model_name, X_data, y_data) {
+  if(inherits(cv_model, "try-error")) {
+    return(data.frame(
+      Model = model_name,
+      Status = "Failed",
+      AUC = NA,
+      Brier = NA,
+      N_Vars_Min = NA
+    ))
+  }
+
+  # Get predictions at lambda.min
+  pred_min <- predict(cv_model, newx = X_data, s = "lambda.min", type = "response")
+
+  # Number of variables
+  coef_min <- coef(cv_model, s = "lambda.min")
+  n_vars_min <- sum(coef_min[-1,1] != 0)
+
+  # AUC
+  if(requireNamespace("pROC", quietly = TRUE)) {
+    auc <- as.numeric(pROC::auc(y_data, pred_min[,1], quiet = TRUE))
+  } else {
+    auc <- NA
+    warning("pROC package not available. AUC not calculated.")
+  }
+
+  # Brier Score (mean squared error of predictions)
+  brier <- mean((y_data - pred_min[,1])^2)
+
+  return(data.frame(
+    Model = model_name,
+    Status = "Success",
+    N_Vars = n_vars_min,
+    AUC = auc,
+    Brier_Score = brier,
+    Lambda_Min = cv_model$lambda.min
+  ))
+}
 
 

@@ -2,6 +2,7 @@
 # Senegal MDA transportability analysis
 
 # Figure/table of transported estimates and covariates, 2021
+# Figure 6
 ############################################################
 rm(list=ls())
 source(paste0(here::here(), "/0-config.R"))
@@ -22,12 +23,12 @@ d <- readRDS(paste0(data_path, "analysis-data-all-monthly.RDS")) %>%
     S==0 ~ age_under_5_percent + age_5_to_9_percent
   ))
 
-res <- readRDS(paste0(results_path,"DR2_estimate_GID4.RDS")) %>%
+res <- readRDS(paste0(results_path,"DR2_estimate_GID4_2022.RDS")) %>%
   filter(!is.na(DR2_reduction)) %>%
   dplyr::select(-c(reduction_median_bs, reduction_mean_bs, reduction_lb_bs, reduction_ub_bs))
 
 # propensity score by pop dens
-pS_list <- readRDS(paste0(results_path,"DR2_pS_GID4.RDS"))
+pS_list <- readRDS(paste0(results_path,"DR2_pS_GID4_2022.RDS"))
 
 # Combine dataframes, filter out NULL or empty elements, and elements with only one row
 pS_df <- pS_list %>%
@@ -61,7 +62,7 @@ plot_df <- plot_df %>%
 
 
 # load bootstrap results
-bs = readRDS(paste0(data_path, "/Bootstrap/2021_combined.RDS")) %>%
+bs = readRDS(paste0(data_path, "/Bootstrap/2022_combined.RDS")) %>%
   rename(lb = reduction_lb_bs,
   ub = reduction_ub_bs)
 
@@ -312,22 +313,23 @@ DR_plot <- ggplot(plot_bs_df , aes(x = NAME_4, y = DR2_reduction*100)) +
 
   scale_fill_gradientn(
     name = "% Reduction in\nincidence",
-    colors = rev(c("#e1e36b", "#a8c65b", "#5da349", "#3d8a4a","#07868c", "#0d5cd4")),
-    values = scales::rescale(c(10, 40, 55, 60, 70)),
+    colors = rev(c("#07868c", "#0d5cd4","#9edbf0")),
+    values = scales::rescale(c(-5, 0, 5, 10, 15, 20, 25, 30)),
     na.value = "gray",
-    limits = c(10, 70),
-    breaks = seq(10, 70, by = 10),
-    labels = c("10", "20", "30", "40", "50", "60", "70"),
+    limits = c(-5, 30),
+    breaks = seq(-5, 30, by = 5),
+    labels = seq(-5, 30, by = 5),
     oob = scales::squish
   ) +
+
   scale_color_gradientn(
     name = "% Reduction in\nincidence",
-    colors = rev(c("#e1e36b", "#a8c65b", "#5da349", "#3d8a4a","#07868c", "#0d5cd4")),
-    values = scales::rescale(c(10, 40, 55, 60, 70)),
+    colors = rev(c("#07868c", "#0d5cd4","#9edbf0")),
+    values = scales::rescale(c(-5, 0, 5, 10, 15, 20, 25, 30)),
     na.value = "gray",
-    limits = c(10, 70),
-    breaks = seq(10, 70, by = 10),
-    labels = c("10", "20", "30", "40", "50", "60", "70"),
+    limits = c(-5, 30),
+    breaks = seq(-5, 30, by = 5),
+    labels = seq(-5, 30, by = 5),
     oob = scales::squish
   ) +
   ggtitle("b)") +
@@ -350,7 +352,7 @@ covariate_plot <- ggplot(plot_df2, aes(y = NAME_4, x = var_label)) +
                       "#abdaf7",
                       "#d7eefc",
                       "#fce39f","#e6c15e",
-                      "#d6a92d",
+                      "#d6a92d","#bf9000",
                       "white")) +
   ggtitle("a)") +
   theme_minimal() +
@@ -373,7 +375,7 @@ combined_plot <- plot_grid(
   ncol = 1
 )
 
-ggsave(combined_plot, filename = paste0(figure_path, "plot-covariates-results_2021.pdf"),
+ggsave(combined_plot, filename = paste0(figure_path, "plot-covariates-results_2022.pdf"),
        width = 17.5, height = 8, units = "in")
 
 

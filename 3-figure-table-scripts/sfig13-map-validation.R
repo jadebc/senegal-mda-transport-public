@@ -2,6 +2,8 @@
 # Senegal MDA transportability analysis
 # Map of convex hull around trial clusters
 # In which validation analysis was performed
+
+# Appendix 13
 ###################################################
 rm(list=ls())
 source(paste0(here::here(), "/0-config.R"))
@@ -34,8 +36,8 @@ trial_data_hull <- trial_data_points %>%
   st_convex_hull()
 
 ## create map -------------------------------------------------------------
-SMC_shape <- sf::st_read(paste0(shapefile_path, "SEN_SMC_regions.shp"))
-SEN_Adm_4 <- readRDS(paste0(shapefile_path,"SEN_Adm_4.RDS"))
+SMC_shape <- sf::st_read(paste0(data_path, "Shape file/SEN_SMC_regions.shp"))
+SEN_Adm_4 <- readRDS(paste0(data_path,"SEN_Adm_4.RDS"))
 SEN_Adm_4_sf = st_as_sf(SEN_Adm_4)
 
 # Create a data frame for the labels
