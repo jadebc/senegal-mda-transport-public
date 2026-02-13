@@ -11,7 +11,7 @@ source(paste0(here::here(), "/0-config.R"))
 
 # create trial site polygon -----------------------------------
 # read in trial data
-trial_data_raw <- read_excel(trial_data1_path) %>%
+trial_data_raw <- read_excel(trial_data_path) %>%
   dplyr::select(Village, village.lat, village.long) %>%
   distinct()
 
@@ -33,8 +33,8 @@ trial_data_hull <- trial_data_points %>%
   st_convex_hull()
 
 # create map -------------------------------------------------------------
-SMC_shape <- sf::st_read(paste0(shapefile_path, "SEN_SMC_regions.shp"))
-SEN_Adm_4 <- readRDS(paste0(shapefile_path,"SEN_Adm_4.RDS"))
+SMC_shape <- sf::st_read(paste0(box_path, "Shape file/SEN_SMC_regions.shp"))
+SEN_Adm_4 <- readRDS(paste0(box_path,"SEN_Adm_4.RDS"))
 SEN_Adm_4_sf = st_as_sf(SEN_Adm_4)
 
 # Create a data frame for the labels
@@ -65,7 +65,7 @@ months = c("2020_07", "2020_08", "2020_09", "2020_10", "2020_11", "2020_12", "20
 # extract modifiers
 #----------------------
 # population density --------------------------------------------------------------
-raster_PD <- raster(paste0(data_path, "Population/sen_pd_2020_1km_UNadj.tif"))
+raster_PD <- raster(paste0(box_path, "Population/sen_pd_2020_1km_UNadj.tif"))
 PD_mean <- raster::extract(raster_PD, trial_data_hull_sp, fun=mean, df=TRUE, na.rm = TRUE)
 colnames(PD_mean)[2] <- "pop_density"
 
@@ -74,7 +74,7 @@ colnames(PD_mean)[2] <- "pop_density"
 age_file_paths = list()
 age_percent_list = c("under_5_percent", "5_to_9_percent", "10_to_19_percent", "above_20_percent")
 for (age in age_percent_list) {
-  age_file_path = paste0(data_path, "Age distribution/Sen_Age_Distribution_Aggregated_2020/", age, ".tif")
+  age_file_path = paste0(box_path, "Age distribution/Sen_Age_Distribution_Aggregated_2020/", age, ".tif")
   age_file_paths = c(age_file_paths, age_file_path)
 }
 
@@ -92,7 +92,7 @@ age_percent_means = age_percent_means %>% setNames(c("ID", "age_under_5_percent"
 # precipitation  --------------------------------------------------------------
 rain_file_paths = list()
 for (month in months) {
-  rain_file_path = paste0(data_path, "Precipitation/senegal_precip_total_", month, ".tif")
+  rain_file_path = paste0(box_path, "Precipitation/senegal_precip_total_", month, ".tif")
   rain_file_paths = c(rain_file_paths, rain_file_path)
 }
 
@@ -112,7 +112,7 @@ colnames(precipitation_max) <- gsub("precip", "precip_max", colnames(precipitati
 EVI_file_paths = list()
 EVI_names_list <- list()
 for (month in months) {
-  EVI_file_path <- paste0(data_path, "Enhanced vegetative index/senegal_EVI_mean_", month, ".tif")
+  EVI_file_path <- paste0(box_path, "Enhanced vegetative index/senegal_EVI_mean_", month, ".tif")
   EVI_file_paths <- c(EVI_file_paths, EVI_file_path)
   EVI_names_list <- c(EVI_names_list, paste0("EVI_", month))  # Create dynamic names for each raster
 }
@@ -158,8 +158,8 @@ process_temperature_raster <- function(file_paths, month_list, band_name,
 }
 
 # Define file paths
-monthly_LST_day_mean_file_paths <- paste0(data_path, "Temperature/Mean/senegal_LST_day_", months, ".tif")
-monthly_LST_night_mean_file_paths <- paste0(data_path, "Temperature/Mean/senegal_LST_night_", months, ".tif")
+monthly_LST_day_mean_file_paths <- paste0(box_path, "Temperature/Mean/senegal_LST_day_", months, ".tif")
+monthly_LST_night_mean_file_paths <- paste0(box_path, "Temperature/Mean/senegal_LST_night_", months, ".tif")
 
 monthly_LST_day_mean <- process_temperature_raster(
   file_paths = monthly_LST_day_mean_file_paths,
@@ -195,6 +195,6 @@ trial_hull_modifiers_full <- trial_hull_modifiers_full %>%
 trial_hull_modifiers_full <- trial_hull_modifiers_full %>%
   mutate_if(is.numeric, ~ replace(., is.nan(.), NA))
 
-saveRDS(trial_hull_modifiers_full, paste0(data_path, "Full modifiers/trial_hull_modifiers_full_monthly.RDS"))
+saveRDS(trial_hull_modifiers_full, paste0(box_path, "Full modifiers/trial_hull_modifiers_full_monthly.RDS"))
 
 
